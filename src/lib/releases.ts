@@ -34,7 +34,7 @@ export interface ReleaseState {
 export const REPO_URL = "https://github.com/HeronKyaw/emvect";
 export const RELEASES_URL = `${REPO_URL}/releases`;
 
-const CACHE_KEY = "emvect-releases-cache-v1";
+const CACHE_KEY = "emvect-releases-cache-v2";
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
 const FALLBACK_VERSION = "0.2.0-beta.2";
@@ -49,11 +49,11 @@ export const FALLBACK_RELEASE: ParsedRelease = {
   assets: {
     windowsExe: {
       name: `Emvect_${FALLBACK_VERSION}_x64-setup.exe`,
-      url: `${RELEASES_URL}/latest`,
+      url: RELEASES_URL,
     },
     windowsMsi: {
       name: `Emvect_${FALLBACK_VERSION}_x64_en-US.msi`,
-      url: `${RELEASES_URL}/latest`,
+      url: RELEASES_URL,
     },
     macosArm: {
       name: `Emvect_${FALLBACK_VERSION}_aarch64.dmg`,
@@ -174,6 +174,52 @@ function parseRelease(raw: RawGitHubRelease): ParsedRelease {
   };
 }
 
+/**
+ * SemVer 2.0.0 comparison (returns > 0 if a > b, < 0 if a < b, 0 if equal).
+ * Stable releases sort higher than pre-releases of the same core version
+ * (e.g. 0.2.0 > 0.2.0-beta.2 > 0.1.5).
+ */
+export function compareSemver(a: string, b: string): number {
+  const parse = (raw: string) => {
+    const clean = raw.trim().replace(/^v/i, "").split("+")[0];
+    const dashIdx = clean.indexOf("-");
+    const coreStr = dashIdx === -1 ? clean : clean.slice(0, dashIdx);
+    const preStr = dashIdx === -1 ? "" : clean.slice(dashIdx + 1);
+    const core = coreStr.split(".").map((n) => Number.parseInt(n, 10) || 0);
+    while (core.length < 3) core.push(0);
+    const pre = preStr ? preStr.split(".") : [];
+    return { core, pre };
+  };
+
+  const pa = parse(a);
+  const pb = parse(b);
+
+  for (let i = 0; i < 3; i++) {
+    if (pa.core[i] !== pb.core[i]) return pa.core[i] - pb.core[i];
+  }
+
+  if (pa.pre.length === 0 && pb.pre.length === 0) return 0;
+  if (pa.pre.length === 0) return 1;
+  if (pb.pre.length === 0) return -1;
+
+  const len = Math.max(pa.pre.length, pb.pre.length);
+  for (let i = 0; i < len; i++) {
+    const ia = pa.pre[i];
+    const ib = pb.pre[i];
+    if (ia === undefined) return -1;
+    if (ib === undefined) return 1;
+    if (ia === ib) continue;
+
+    const na = /^\d+$/.test(ia);
+    const nb = /^\d+$/.test(ib);
+    if (na && nb) return Number(ia) - Number(ib);
+    if (na) return -1;
+    if (nb) return 1;
+    return ia.localeCompare(ib);
+  }
+  return 0;
+}
+
 export async function fetchEmvectReleases(): Promise<ReleaseState> {
   try {
     const cachedRaw = sessionStorage.getItem(CACHE_KEY);
@@ -200,8 +246,19 @@ export async function fetchEmvectReleases(): Promise<ReleaseState> {
     if (published.length === 0) throw new Error("No published releases");
 
     const parsed = published.map(parseRelease);
-    const stable = parsed.find((r) => !r.prerelease) ?? null;
-    const prerelease = parsed.find((r) => r.prerelease) ?? null;
+    const stable =
+      parsed
+        .filter((r) => !r.prerelease)
+        .sort((a, b) => compareSemver(b.version, a.version))[0] ?? null;
+    const newestPrerelease =
+      parsed
+        .filter((r) => r.prerelease)
+        .sort((a, b) => compareSemver(b.version, a.version))[0] ?? null;
+    const prerelease =
+      newestPrerelease &&
+      (!stable || compareSemver(newestPrerelease.version, stable.version) > 0)
+        ? newestPrerelease
+        : null;
     const latest = stable ?? prerelease ?? FALLBACK_RELEASE;
 
     const state: ReleaseState = {

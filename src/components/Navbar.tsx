@@ -1,13 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Download, Github, Menu, Moon, Sun, X } from "lucide-react";
 import { EmvectMark } from "@/components/EngineIcon";
 import { REPO_URL } from "@/lib/releases";
+import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
-  { href: "#features", label: "Subsystems", code: "02" },
-  { href: "#engines", label: "Engines", code: "03" },
-  { href: "#architecture", label: "Architecture", code: "04" },
-  { href: "#download", label: "Download", code: "05" },
+  { href: "#features", label: "Subsystems", code: "01" },
+  { href: "#engines", label: "Engines", code: "02" },
+  { href: "#architecture", label: "Architecture", code: "03" },
+  { href: "#download", label: "Download", code: "04" },
+  { href: "#faq", label: "FAQ", code: "05" },
 ];
 
 export function Navbar({
@@ -20,6 +22,46 @@ export function Navbar({
   versionTag: string;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+
+  useEffect(() => {
+    const sectionIds = NAV_LINKS.map((l) => l.href.slice(1));
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (elements.length === 0) return;
+
+    const updateActive = () => {
+      const scrollY = window.scrollY;
+      if (scrollY < 240) {
+        setActiveSection("");
+        return;
+      }
+
+      // If near the bottom of the page, highlight the last section (#download)
+      if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40) {
+        setActiveSection(`#${sectionIds[sectionIds.length - 1]}`);
+        return;
+      }
+
+      const threshold = 140;
+      let current = "";
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = `#${el.id}`;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    window.addEventListener("resize", updateActive, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateActive);
+      window.removeEventListener("resize", updateActive);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border-subtle)] bg-[var(--bg-panel-glass)] backdrop-blur-md">
@@ -42,18 +84,41 @@ export function Navbar({
 
         {/* Desktop Nav */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="group flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <span className="font-mono text-[10px] text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-primary)]">
-                {item.code}
-              </span>
-              {item.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((item) => {
+            const isActive = activeSection === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "group relative flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors",
+                  isActive
+                    ? "text-[var(--text-primary)]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                )}
+              >
+                <span
+                  className={cn(
+                    "font-mono text-[10px] transition-colors",
+                    isActive
+                      ? "text-[var(--accent-primary)]"
+                      : "text-[var(--text-muted)] group-hover:text-[var(--accent-primary)]",
+                  )}
+                >
+                  {item.code}
+                </span>
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute inset-x-3 -bottom-px h-0.5 bg-[var(--accent-primary)] transition-opacity duration-200",
+                    isActive ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              </a>
+            );
+          })}
         </nav>
 
         {/* Actions */}
@@ -107,19 +172,28 @@ export function Navbar({
       {mobileOpen && (
         <div className="border-t border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 md:hidden">
           <nav className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between border border-transparent px-3 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-              >
-                <span>{item.label}</span>
-                <span className="font-mono text-[11px] text-[var(--accent-secondary)]">
-                  SHEET {item.code}
-                </span>
-              </a>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex items-center justify-between border px-3 py-2.5 text-sm font-medium transition-colors",
+                    isActive
+                      ? "border-[var(--border-blueprint)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                      : "border-transparent text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]",
+                  )}
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono text-[11px] text-[var(--accent-secondary)]">
+                    SHEET {item.code}
+                  </span>
+                </a>
+              );
+            })}
           </nav>
           <div className="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-[var(--border-subtle)] pt-3">
             <a

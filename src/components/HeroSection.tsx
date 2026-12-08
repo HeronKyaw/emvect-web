@@ -9,12 +9,15 @@ import {
   Github,
   Lock,
   Play,
+  Power,
   Search,
   Sparkles,
+  Square,
   Terminal,
 } from "lucide-react";
 import { BlueprintFrame } from "@/components/BlueprintPrimitives";
 import { EngineIcon } from "@/components/EngineIcon";
+import { HighlightedCode } from "@/components/HighlightedCode";
 import { SNIPPET_TABS } from "@/data/features";
 import {
   getPrimaryDownloadForOS,
@@ -22,7 +25,7 @@ import {
   type ParsedRelease,
   type VisitorOS,
 } from "@/lib/releases";
-import { cn } from "@/lib/utils";
+import { cn, handleTabListKeyDown } from "@/lib/utils";
 
 type PreviewTab = "supervisor" | "search" | "visualizer" | "snippets";
 
@@ -33,13 +36,24 @@ const PREVIEW_TABS: { id: PreviewTab; code: string; label: string; icon: typeof 
   { id: "snippets", code: "04", label: "Code Snippets", icon: Code2 },
 ];
 
-const MOCK_INSTANCES = [
+interface MockInstance {
+  key: string;
+  name: string;
+  port: string;
+  embedded?: boolean;
+  running: boolean;
+  ramMb: number;
+  cpu: string;
+  uptime: string;
+}
+
+const INITIAL_INSTANCES: MockInstance[] = [
   {
     key: "qdrant",
     name: "qdrant-docs-prod",
     port: ":6333",
-    status: "RUNNING",
-    ram: "64 MB",
+    running: true,
+    ramMb: 64,
     cpu: "0.4%",
     uptime: "4h 18m",
   },
@@ -47,8 +61,8 @@ const MOCK_INSTANCES = [
     key: "pgvector",
     name: "pg17-rag-local",
     port: ":5432",
-    status: "RUNNING",
-    ram: "92 MB",
+    running: true,
+    ramMb: 92,
     cpu: "0.7%",
     uptime: "2h 05m",
   },
@@ -56,8 +70,9 @@ const MOCK_INSTANCES = [
     key: "lancedb",
     name: "lancedb-embeddings",
     port: "embedded",
-    status: "0 MB IDLE",
-    ram: "0 MB",
+    embedded: true,
+    running: false,
+    ramMb: 0,
     cpu: "0.0%",
     uptime: "on-demand",
   },
@@ -65,12 +80,69 @@ const MOCK_INSTANCES = [
     key: "chroma",
     name: "chroma-eval-set",
     port: ":8000",
-    status: "STOPPED",
-    ram: "0 MB",
-    cpu: "0.0%",
-    uptime: "auto-stopped",
+    running: false,
+    ramMb: 58,
+    cpu: "0.3%",
+    uptime: "just started",
   },
 ];
+
+const SEARCH_PRESETS = [
+  {
+    id: "shutdown",
+    label: "Process Shutdown",
+    query: "graceful windows child process shutdown",
+    qdrantMs: "4.2 ms",
+    pgMs: "9.6 ms",
+    overlap: "67%",
+    qdrantHits: [
+      { id: "win_ctrl_break.rs", score: 0.942, w: "94%" },
+      { id: "process_manager.rs", score: 0.891, w: "89%" },
+      { id: "backup_snapshot.rs", score: 0.814, w: "81%" },
+    ],
+    pgHits: [
+      { id: "win_ctrl_break.rs", score: 0.938, w: "93%" },
+      { id: "process_manager.rs", score: 0.884, w: "88%" },
+      { id: "tray_lifecycle.rs", score: 0.802, w: "80%" },
+    ],
+  },
+  {
+    id: "keyring",
+    label: "OS Keyring Auth",
+    query: "os keyring credential vault without plaintext sqlite",
+    qdrantMs: "3.8 ms",
+    pgMs: "8.9 ms",
+    overlap: "100%",
+    qdrantHits: [
+      { id: "keyring_vault.rs", score: 0.961, w: "96%" },
+      { id: "secret_store.rs", score: 0.912, w: "91%" },
+      { id: "remote_adapter.rs", score: 0.847, w: "85%" },
+    ],
+    pgHits: [
+      { id: "keyring_vault.rs", score: 0.954, w: "95%" },
+      { id: "secret_store.rs", score: 0.903, w: "90%" },
+      { id: "remote_adapter.rs", score: 0.831, w: "83%" },
+    ],
+  },
+  {
+    id: "umap",
+    label: "Rust UMAP 3D",
+    query: "native rust pca umap high dimensional cluster plot",
+    qdrantMs: "4.5 ms",
+    pgMs: "10.1 ms",
+    overlap: "67%",
+    qdrantHits: [
+      { id: "umap_project.rs", score: 0.953, w: "95%" },
+      { id: "pca_power_iter.rs", score: 0.904, w: "90%" },
+      { id: "webgl_scatter.tsx", score: 0.836, w: "84%" },
+    ],
+    pgHits: [
+      { id: "umap_project.rs", score: 0.946, w: "95%" },
+      { id: "webgl_scatter.tsx", score: 0.879, w: "88%" },
+      { id: "cluster_colors.ts", score: 0.811, w: "81%" },
+    ],
+  },
+] as const;
 
 const CLUSTER_POINTS = [
   { id: "doc_014", x: 74, y: 58, cluster: "Rust Supervisor", color: "#14B8A6", score: "0.942" },
@@ -95,6 +167,8 @@ export function HeroSection({
   visitorOS: VisitorOS;
 }) {
   const [activeTab, setActiveTab] = useState<PreviewTab>("supervisor");
+  const [instances, setInstances] = useState<MockInstance[]>(INITIAL_INSTANCES);
+  const [searchPresetIdx, setSearchPresetIdx] = useState(0);
   const [activeSnippet, setActiveSnippet] = useState<(typeof SNIPPET_TABS)[number]["id"]>("python");
   const [hoveredPoint, setHoveredPoint] = useState(CLUSTER_POINTS[0]);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
@@ -102,6 +176,22 @@ export function HeroSection({
   const primary = getPrimaryDownloadForOS(release, visitorOS);
   const currentSnippet =
     SNIPPET_TABS.find((t) => t.id === activeSnippet) ?? SNIPPET_TABS[0];
+  const activePreset = SEARCH_PRESETS[searchPresetIdx];
+  const runningDaemons = instances.filter((i) => !i.embedded && i.running).length;
+  const totalRamMb = instances.reduce(
+    (sum, i) => sum + (!i.embedded && i.running ? i.ramMb : 0),
+    0,
+  );
+
+  const toggleInstance = (name: string) => {
+    setInstances((prev) =>
+      prev.map((inst) =>
+        inst.name === name && !inst.embedded
+          ? { ...inst, running: !inst.running }
+          : inst,
+      ),
+    );
+  };
 
   const copySnippet = async () => {
     try {
@@ -210,7 +300,7 @@ export function HeroSection({
                 aria-label="Emvect workspace preview modes"
                 className="grid grid-cols-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 sm:grid-cols-4"
               >
-                {PREVIEW_TABS.map((tab) => {
+                {PREVIEW_TABS.map((tab, idx) => {
                   const Icon = tab.icon;
                   const active = activeTab === tab.id;
                   return (
@@ -219,7 +309,13 @@ export function HeroSection({
                       role="tab"
                       type="button"
                       aria-selected={active}
+                      tabIndex={active ? 0 : -1}
                       onClick={() => setActiveTab(tab.id)}
+                      onKeyDown={(e) =>
+                        handleTabListKeyDown(e, PREVIEW_TABS, idx, (next) =>
+                          setActiveTab(next.id),
+                        )
+                      }
                       className={cn(
                         "flex cursor-pointer items-center justify-center gap-1.5 border-b-2 px-3 py-2.5 font-mono text-[11px] transition-colors",
                         active
@@ -241,61 +337,92 @@ export function HeroSection({
                     <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 px-3 py-2 font-mono text-[11px]">
                       <span className="text-[var(--text-secondary)]">
                         SUPERVISOR //{" "}
-                        <span className="text-[var(--status-running)]">2 ACTIVE DAEMONS</span> · 1
-                        EMBEDDED
+                        <span className="text-[var(--status-running)]">
+                          {runningDaemons} ACTIVE {runningDaemons === 1 ? "DAEMON" : "DAEMONS"}
+                        </span>{" "}
+                        · 1 EMBEDDED
                       </span>
                       <span className="text-[var(--accent-secondary)]">
-                        CREATE_NO_WINDOW · TRAY READY
+                        CLICK STATUS TO TOGGLE
                       </span>
                     </div>
 
                     <div className="divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95">
-                      {MOCK_INSTANCES.map((inst) => (
-                        <div
-                          key={inst.name}
-                          className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5"
-                        >
-                          <div className="flex items-center gap-3">
-                            <EngineIcon engineKey={inst.key} size="sm" />
-                            <div>
-                              <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
-                                {inst.name}
-                              </div>
-                              <div className="font-mono text-[10px] text-[var(--text-muted)]">
-                                127.0.0.1 {inst.port} · {inst.uptime}
+                      {instances.map((inst) => {
+                        const statusLabel = inst.embedded
+                          ? "0 MB IDLE"
+                          : inst.running
+                            ? "RUNNING"
+                            : "STOPPED";
+                        const ramLabel = inst.embedded || !inst.running ? "0 MB" : `${inst.ramMb} MB`;
+                        const cpuLabel = inst.embedded || !inst.running ? "0.0%" : inst.cpu;
+                        const uptimeLabel = inst.embedded
+                          ? inst.uptime
+                          : inst.running
+                            ? inst.uptime
+                            : "stopped";
+
+                        return (
+                          <div
+                            key={inst.name}
+                            className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5"
+                          >
+                            <div className="flex items-center gap-3">
+                              <EngineIcon engineKey={inst.key} size="sm" />
+                              <div>
+                                <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
+                                  {inst.name}
+                                </div>
+                                <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                                  127.0.0.1 {inst.port} · {uptimeLabel}
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div className="flex items-center gap-3 font-mono text-[11px]">
-                            <span className="hidden text-[var(--text-secondary)] sm:inline">
-                              RAM {inst.ram}
-                            </span>
-                            <span className="hidden text-[var(--text-muted)] md:inline">
-                              CPU {inst.cpu}
-                            </span>
-                            <span
-                              className={cn(
-                                "border px-2 py-0.5 text-[10px] font-medium",
-                                inst.status === "RUNNING" &&
-                                  "border-[var(--status-running)]/40 bg-[var(--status-running)]/12 text-[var(--status-running)]",
-                                inst.status === "0 MB IDLE" &&
-                                  "border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary)]/12 text-[var(--accent-secondary)]",
-                                inst.status === "STOPPED" &&
-                                  "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)]",
+                            <div className="flex items-center gap-3 font-mono text-[11px]">
+                              <span className="hidden text-[var(--text-secondary)] sm:inline">
+                                RAM {ramLabel}
+                              </span>
+                              <span className="hidden text-[var(--text-muted)] md:inline">
+                                CPU {cpuLabel}
+                              </span>
+                              {inst.embedded ? (
+                                <span className="border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary)]/12 px-2 py-0.5 text-[10px] font-medium text-[var(--accent-secondary)]">
+                                  {statusLabel}
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleInstance(inst.name)}
+                                  title={inst.running ? `Stop ${inst.name}` : `Start ${inst.name}`}
+                                  aria-label={
+                                    inst.running ? `Stop ${inst.name}` : `Start ${inst.name}`
+                                  }
+                                  className={cn(
+                                    "inline-flex cursor-pointer items-center gap-1.5 border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                                    inst.running
+                                      ? "border-[var(--status-running)]/40 bg-[var(--status-running)]/12 text-[var(--status-running)] hover:bg-[var(--status-running)]/20"
+                                      : "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]",
+                                  )}
+                                >
+                                  {inst.running ? (
+                                    <Square className="h-2.5 w-2.5 fill-current" />
+                                  ) : (
+                                    <Power className="h-2.5 w-2.5" />
+                                  )}
+                                  {statusLabel}
+                                </button>
                               )}
-                            >
-                              {inst.status}
-                            </span>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 font-mono text-[10px]">
                       <div className="border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-2.5">
                         <div className="text-[var(--text-muted)]">TOTAL RAM</div>
                         <div className="mt-0.5 text-sm font-bold text-[var(--accent-primary)]">
-                          156 MB
+                          {totalRamMb} MB
                         </div>
                       </div>
                       <div className="border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-2.5">
@@ -316,13 +443,42 @@ export function HeroSection({
 
                 {activeTab === "search" && (
                   <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap gap-1">
+                        {SEARCH_PRESETS.map((preset, idx) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setSearchPresetIdx(idx)}
+                            className={cn(
+                              "cursor-pointer border px-2 py-0.5 font-mono text-[10px] transition-colors",
+                              searchPresetIdx === idx
+                                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)]/15 text-[var(--accent-primary-hover)]"
+                                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
+                            )}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSearchPresetIdx((i) => (i + 1) % SEARCH_PRESETS.length)
+                        }
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 px-2 py-0.5 font-mono text-[10px] text-[var(--accent-primary-hover)] transition-colors hover:bg-[var(--accent-primary)]/25"
+                      >
+                        <Play className="h-2.5 w-2.5" /> NEXT QUERY
+                      </button>
+                    </div>
+
                     <div className="flex items-center justify-between gap-2 border border-[var(--border-blueprint)] bg-[var(--bg-canvas)]/90 px-3 py-2 font-mono text-xs">
                       <span className="truncate text-[var(--text-primary)]">
-                        <span className="text-[var(--accent-primary)]">&gt;</span> &quot;graceful
-                        windows child process shutdown&quot;
+                        <span className="text-[var(--accent-primary)]">&gt;</span> &quot;
+                        {activePreset.query}&quot;
                       </span>
-                      <span className="inline-flex shrink-0 items-center gap-1 bg-[var(--accent-primary)]/15 px-2 py-0.5 text-[10px] text-[var(--accent-primary-hover)]">
-                        <Play className="h-2.5 w-2.5" /> A/B COMPARE
+                      <span className="hidden shrink-0 text-[10px] text-[var(--text-muted)] sm:inline">
+                        A/B COMPARE
                       </span>
                     </div>
 
@@ -332,14 +488,12 @@ export function HeroSection({
                           <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
                             <EngineIcon engineKey="qdrant" size="sm" /> Qdrant HNSW
                           </span>
-                          <span className="text-[var(--status-running)]">4.2 ms</span>
+                          <span className="text-[var(--status-running)]">
+                            {activePreset.qdrantMs}
+                          </span>
                         </div>
                         <div className="space-y-1.5 font-mono text-[11px]">
-                          {[
-                            { id: "win_ctrl_break.rs", score: 0.942, w: "94%" },
-                            { id: "process_manager.rs", score: 0.891, w: "89%" },
-                            { id: "backup_snapshot.rs", score: 0.814, w: "81%" },
-                          ].map((r) => (
+                          {activePreset.qdrantHits.map((r) => (
                             <div key={r.id}>
                               <div className="flex justify-between text-[10px]">
                                 <span className="text-[var(--text-secondary)]">{r.id}</span>
@@ -347,7 +501,7 @@ export function HeroSection({
                               </div>
                               <div className="mt-0.5 h-1.5 w-full bg-[var(--bg-elevated)]">
                                 <div
-                                  className="h-full bg-[var(--accent-primary)]"
+                                  className="h-full bg-[var(--accent-primary)] transition-all duration-300"
                                   style={{ width: r.w }}
                                 />
                               </div>
@@ -361,14 +515,12 @@ export function HeroSection({
                           <span className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
                             <EngineIcon engineKey="pgvector" size="sm" /> pgvector HNSW
                           </span>
-                          <span className="text-[var(--accent-secondary)]">9.6 ms</span>
+                          <span className="text-[var(--accent-secondary)]">
+                            {activePreset.pgMs}
+                          </span>
                         </div>
                         <div className="space-y-1.5 font-mono text-[11px]">
-                          {[
-                            { id: "win_ctrl_break.rs", score: 0.938, w: "93%" },
-                            { id: "process_manager.rs", score: 0.884, w: "88%" },
-                            { id: "tray_lifecycle.rs", score: 0.802, w: "80%" },
-                          ].map((r) => (
+                          {activePreset.pgHits.map((r) => (
                             <div key={r.id}>
                               <div className="flex justify-between text-[10px]">
                                 <span className="text-[var(--text-secondary)]">{r.id}</span>
@@ -376,7 +528,7 @@ export function HeroSection({
                               </div>
                               <div className="mt-0.5 h-1.5 w-full bg-[var(--bg-elevated)]">
                                 <div
-                                  className="h-full bg-[var(--accent-secondary)]"
+                                  className="h-full bg-[var(--accent-secondary)] transition-all duration-300"
                                   style={{ width: r.w }}
                                 />
                               </div>
@@ -388,7 +540,7 @@ export function HeroSection({
 
                     <div className="flex flex-wrap items-center justify-between gap-2 border border-dashed border-[var(--border-subtle)] px-3 py-2 font-mono text-[10px] text-[var(--text-muted)]">
                       <span>EMBEDDER: OLLAMA · NOMIC-EMBED-TEXT (768D)</span>
-                      <span>METRIC: COSINE · OVERLAP: 67%</span>
+                      <span>METRIC: COSINE · OVERLAP: {activePreset.overlap}</span>
                     </div>
                   </div>
                 )}
@@ -583,7 +735,7 @@ export function HeroSection({
                     </div>
 
                     <pre className="overflow-x-auto border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/95 p-3.5 font-mono text-xs leading-relaxed text-[var(--text-primary)]">
-                      <code>{currentSnippet.code}</code>
+                      <HighlightedCode code={currentSnippet.code} language={currentSnippet.id} />
                     </pre>
 
                     <div className="font-mono text-[10px] text-[var(--text-muted)]">

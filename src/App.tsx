@@ -3,6 +3,7 @@ import { ArchitectureSection } from "@/components/ArchitectureSection";
 import { BlueprintDivider } from "@/components/BlueprintPrimitives";
 import { DownloadSection } from "@/components/DownloadSection";
 import { EnginesSection } from "@/components/EnginesSection";
+import { FaqSection } from "@/components/FaqSection";
 import { FeaturesSection } from "@/components/FeaturesSection";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
@@ -56,6 +57,10 @@ export function App() {
       root.dataset.theme = next;
       root.classList.toggle("dark", next === "dark");
       root.classList.toggle("light", next === "light");
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", next === "light" ? "#f8fafc" : "#090c12");
+      }
       try {
         localStorage.setItem("emvect-web-theme", next);
       } catch {
@@ -88,6 +93,8 @@ export function App() {
           onChannelChange={setChannel}
           visitorOS={visitorOS}
         />
+        <BlueprintDivider coord="Y: 05 // FIELD MANUAL & FAQ" />
+        <FaqSection visitorOS={visitorOS} />
       </main>
       <Footer versionTag={activeRelease.tag} />
     </div>

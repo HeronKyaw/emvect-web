@@ -89,12 +89,14 @@ export function SectionHeader({
   code,
   title,
   description,
+  headingId,
   className,
 }: {
   sheet: string;
   code: string;
   title: string;
   description: string;
+  headingId?: string;
   className?: string;
 }) {
   return (
@@ -113,7 +115,10 @@ export function SectionHeader({
           SCALE 1:1
         </span>
       </div>
-      <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl lg:text-4xl">
+      <h2
+        id={headingId}
+        className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl lg:text-4xl"
+      >
         {title}
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { BlueprintFrame, SectionHeader } from "@/components/BlueprintPrimitives";
 import { EngineIcon } from "@/components/EngineIcon";
 import { ENGINES, type EngineCategory } from "@/data/engines";
-import { cn } from "@/lib/utils";
+import { cn, handleTabListKeyDown } from "@/lib/utils";
 
 type FilterOption = "all" | EngineCategory;
 
@@ -37,7 +37,7 @@ export function EnginesSection() {
     <section id="engines" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          sheet="SHEET 03"
+          sheet="SHEET 02"
           code="ENGINE COMPATIBILITY MATRIX"
           title="15 vector engines. One unified adapter."
           description="Install native binaries with one click, run zero-memory embedded stores directly on disk, or connect to managed cloud clusters using the exact same explorer and search workflow."
@@ -49,7 +49,7 @@ export function EnginesSection() {
           aria-label="Filter vector engines by deployment mode"
           className="mb-8 flex flex-wrap gap-2"
         >
-          {FILTERS.map((f) => {
+          {FILTERS.map((f, idx) => {
             const active = filter === f.id;
             return (
               <button
@@ -57,7 +57,11 @@ export function EnginesSection() {
                 role="tab"
                 type="button"
                 aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setFilter(f.id)}
+                onKeyDown={(e) =>
+                  handleTabListKeyDown(e, FILTERS, idx, (next) => setFilter(next.id))
+                }
                 className={cn(
                   "inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 font-mono text-xs transition-colors",
                   active

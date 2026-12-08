@@ -31,7 +31,7 @@ export function FeaturesSection() {
   return (
     <section id="features" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* SHEET 01: Key Telemetry Metrics Strip */}
+        {/* Key Telemetry Metrics Strip */}
         <div className="mb-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {METRICS.map((m) => (
             <BlueprintFrame key={m.code} className="p-5">
@@ -52,9 +52,9 @@ export function FeaturesSection() {
           ))}
         </div>
 
-        {/* SHEET 02: Core Subsystems */}
+        {/* SHEET 01: Core Subsystems */}
         <SectionHeader
-          sheet="SHEET 02"
+          sheet="SHEET 01"
           code="CORE SUBSYSTEMS"
           title="Everything you need to run, inspect, and benchmark vectors locally."
           description="Purpose-built as a single native desktop workstation so you never juggle Docker Compose files, browser tabs, or throwaway Python scripts."

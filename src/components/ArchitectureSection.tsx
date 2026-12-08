@@ -28,7 +28,7 @@ export function ArchitectureSection() {
     <section id="architecture" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          sheet="SHEET 04"
+          sheet="SHEET 03"
           code="SYSTEM ARCHITECTURE"
           title="Engineered native from the OS layer up."
           description="No Docker Desktop VM, no 4 GB WSL2 ballooning, and no Electron Chromium overhead. Emvect pairs a thin React 19 UI with a Rust Tauri v2 core that supervises native engine binaries directly."
@@ -43,8 +43,8 @@ export function ArchitectureSection() {
         >
           <div className="blueprint-inset-grid overflow-x-auto p-4 sm:p-8">
             <svg
-              viewBox="0 0 1000 360"
-              className="mx-auto min-w-[700px] w-full max-w-[960px]"
+              viewBox="0 0 1060 360"
+              className="mx-auto min-w-[740px] w-full max-w-[1020px]"
               role="img"
               aria-label="Emvect System Architecture Blueprint Diagram"
             >
@@ -296,7 +296,7 @@ export function ArchitectureSection() {
                 <rect
                   x="728"
                   y="32"
-                  width="252"
+                  width="312"
                   height="88"
                   fill="var(--bg-surface)"
                   stroke="var(--border-blueprint)"
@@ -325,7 +325,7 @@ export function ArchitectureSection() {
                   y="96"
                   fill="var(--text-muted)"
                   fontFamily="var(--font-mono)"
-                  fontSize="10"
+                  fontSize="9.5"
                 >
                   SHA-256 binaries · Silent process spawn
                 </text>
@@ -334,7 +334,7 @@ export function ArchitectureSection() {
                 <rect
                   x="728"
                   y="136"
-                  width="252"
+                  width="312"
                   height="88"
                   fill="var(--bg-surface)"
                   stroke="var(--border-blueprint)"
@@ -363,7 +363,7 @@ export function ArchitectureSection() {
                   y="200"
                   fill="var(--text-muted)"
                   fontFamily="var(--font-mono)"
-                  fontSize="10"
+                  fontSize="9.5"
                 >
                   Direct disk I/O · Zero background daemon
                 </text>
@@ -372,7 +372,7 @@ export function ArchitectureSection() {
                 <rect
                   x="728"
                   y="240"
-                  width="252"
+                  width="312"
                   height="88"
                   fill="var(--bg-surface)"
                   stroke="var(--border-subtle)"
@@ -401,7 +401,7 @@ export function ArchitectureSection() {
                   y="304"
                   fill="var(--text-muted)"
                   fontFamily="var(--font-mono)"
-                  fontSize="10"
+                  fontSize="9.5"
                 >
                   TLS + Read-Only prod lock · Keyring auth
                 </text>

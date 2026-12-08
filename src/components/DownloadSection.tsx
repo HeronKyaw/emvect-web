@@ -22,7 +22,7 @@ import {
   type ReleaseState,
   type VisitorOS,
 } from "@/lib/releases";
-import { cn } from "@/lib/utils";
+import { cn, handleTabListKeyDown } from "@/lib/utils";
 
 function DownloadButton({
   label,
@@ -87,7 +87,7 @@ export function DownloadSection({
     <section id="download" className="py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
-          sheet="SHEET 05"
+          sheet="SHEET 04"
           code="DISTRIBUTION & INSTALLERS"
           title="Download Emvect"
           description="Native installers built directly from tagged commits in GitHub Actions. Pick your platform below—or opt into Pre-release builds anytime from Settings inside the app."
@@ -125,7 +125,16 @@ export function DownloadSection({
                   type="button"
                   role="tab"
                   aria-selected={channel === "stable"}
+                  tabIndex={channel === "stable" ? 0 : -1}
                   onClick={() => onChannelChange("stable")}
+                  onKeyDown={(e) =>
+                    handleTabListKeyDown(
+                      e,
+                      ["stable", "prerelease"] as const,
+                      0,
+                      onChannelChange,
+                    )
+                  }
                   className={cn(
                     "cursor-pointer px-2.5 py-1 transition-colors",
                     channel === "stable"
@@ -139,7 +148,16 @@ export function DownloadSection({
                   type="button"
                   role="tab"
                   aria-selected={channel === "prerelease"}
+                  tabIndex={channel === "prerelease" ? 0 : -1}
                   onClick={() => onChannelChange("prerelease")}
+                  onKeyDown={(e) =>
+                    handleTabListKeyDown(
+                      e,
+                      ["stable", "prerelease"] as const,
+                      1,
+                      onChannelChange,
+                    )
+                  }
                   className={cn(
                     "cursor-pointer px-2.5 py-1 transition-colors",
                     channel === "prerelease"
@@ -274,6 +292,12 @@ export function DownloadSection({
                   label="First-launch quarantine clear (unsigned build)"
                   command="xattr -cr /Applications/Emvect.app"
                 />
+                <a
+                  href="#faq-macos-install"
+                  className="mt-2.5 inline-flex items-center gap-1 font-mono text-[11px] text-[var(--accent-secondary)] underline decoration-dashed underline-offset-4 hover:text-[var(--accent-primary-hover)]"
+                >
+                  Mac says &ldquo;damaged&rdquo; or &ldquo;unverified&rdquo;? Step-by-step guide →
+                </a>
               </div>
             </div>
           </BlueprintFrame>

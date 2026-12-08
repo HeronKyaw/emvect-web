@@ -20,6 +20,10 @@
       property="og:description"
       content="Run Qdrant, Chroma, pgvector, LanceDB, SQLite-vec, DuckDB & 9 more vector engines natively with zero Docker overhead, 2D/3D PCA-UMAP visualization, and OS Keyring security."
     />
+    <meta property="og:image" content="https://emvect.wunnakyaw.dev/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Emvect — Native Vector Databases Engineered Without Docker" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -28,6 +32,7 @@
       name="twitter:description"
       content="Install, run, search, and visualize 15 vector databases natively on Windows, macOS, and Linux. MIT open source, zero telemetry."
     />
+    <meta name="twitter:image" content="https://emvect.wunnakyaw.dev/og-image.png" />
 
     <!-- Fonts: Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -47,6 +52,10 @@
           root.dataset.theme = theme;
           root.classList.toggle("dark", theme === "dark");
           root.classList.toggle("light", theme === "light");
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) {
+            metaTheme.setAttribute("content", theme === "light" ? "#f8fafc" : "#090c12");
+          }
         } catch {}
       })();
     </script>
