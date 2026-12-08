@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Github, Menu, Moon, Sun, X } from "lucide-react";
+import { Download, Github, Menu, Moon, Star, Sun, X } from "lucide-react";
 import { EmvectMark } from "@/components/EngineIcon";
 import { REPO_URL } from "@/lib/releases";
 import { cn } from "@/lib/utils";
@@ -15,11 +15,11 @@ const NAV_LINKS = [
 export function Navbar({
   theme,
   onToggleTheme,
-  versionTag,
+  starsCount,
 }: {
   theme: "dark" | "light";
   onToggleTheme: () => void;
-  versionTag: string;
+  starsCount: number | null;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
@@ -38,7 +38,7 @@ export function Navbar({
         return;
       }
 
-      // If near the bottom of the page, highlight the last section (#download)
+      // If near the bottom of the page, highlight the last section
       if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 40) {
         setActiveSection(`#${sectionIds[sectionIds.length - 1]}`);
         return;
@@ -66,20 +66,26 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--border-subtle)] bg-[var(--bg-panel-glass)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Brand + Version Blueprint Tag */}
+        {/* Brand */}
         <a
-          href="#top"
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (window.location.hash) {
+              window.history.replaceState(
+                null,
+                "",
+                window.location.pathname + window.location.search,
+              );
+            }
+          }}
           className="group flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent-primary)]"
         >
           <EmvectMark className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
-          <div className="flex items-center gap-2.5">
-            <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-              Emvect
-            </span>
-            <span className="hidden border border-[var(--border-blueprint)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[var(--accent-secondary)] sm:inline-block">
-              {versionTag}
-            </span>
-          </div>
+          <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+            Emvect
+          </span>
         </a>
 
         {/* Desktop Nav */}
@@ -141,11 +147,21 @@ export function Navbar({
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            aria-label="Emvect on GitHub"
+            aria-label={
+              starsCount !== null
+                ? `Emvect on GitHub (${starsCount} stars)`
+                : "Emvect on GitHub"
+            }
             className="hidden h-9 items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 font-mono text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-blueprint)] hover:text-[var(--text-primary)] sm:inline-flex"
           >
             <Github className="h-4 w-4" />
             <span>GitHub</span>
+            {starsCount !== null && (
+              <span className="inline-flex items-center gap-1 border-l border-[var(--border-subtle)] pl-2 text-[11px] text-[var(--accent-secondary)]">
+                <Star className="h-3 w-3 fill-current" />
+                {starsCount.toLocaleString()}
+              </span>
+            )}
           </a>
 
           <a

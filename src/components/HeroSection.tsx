@@ -21,6 +21,7 @@ import { HighlightedCode } from "@/components/HighlightedCode";
 import { SNIPPET_TABS } from "@/data/features";
 import {
   getPrimaryDownloadForOS,
+  RELEASES_URL,
   REPO_URL,
   type ParsedRelease,
   type VisitorOS,
@@ -161,9 +162,13 @@ const CLUSTER_POINTS = [
 
 export function HeroSection({
   release,
+  prerelease,
+  onJumpToPrerelease,
   visitorOS,
 }: {
   release: ParsedRelease;
+  prerelease: ParsedRelease | null;
+  onJumpToPrerelease: () => void;
   visitorOS: VisitorOS;
 }) {
   const [activeTab, setActiveTab] = useState<PreviewTab>("supervisor");
@@ -262,6 +267,35 @@ export function HeroSection({
                 <ArrowDown className="h-3.5 w-3.5" />
                 All Platforms
               </a>
+            </div>
+
+            {/* Other Versions & Intel Mac Links */}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+              {prerelease && prerelease.tag !== release.tag && (
+                <button
+                  type="button"
+                  onClick={onJumpToPrerelease}
+                  className="cursor-pointer text-[var(--accent-secondary)] underline decoration-dashed underline-offset-4 transition-colors hover:text-[var(--accent-primary-hover)]"
+                >
+                  Try Pre-release ({prerelease.tag}) →
+                </button>
+              )}
+              <a
+                href={RELEASES_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-dashed underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
+              >
+                Other versions
+              </a>
+              {visitorOS === "macos-arm" && (
+                <a
+                  href={release.assets.macosIntel?.url ?? "#download"}
+                  className="text-[var(--accent-secondary)] underline decoration-dashed underline-offset-4 transition-colors hover:text-[var(--accent-primary-hover)]"
+                >
+                  Intel Mac (.dmg)
+                </a>
+              )}
             </div>
 
             {/* Trust / Spec Metadata Line */}

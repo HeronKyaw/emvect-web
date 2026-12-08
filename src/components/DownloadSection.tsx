@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Download,
   ExternalLink,
+  FileText,
   Laptop,
   Monitor,
   ShieldCheck,
@@ -69,12 +70,14 @@ export function DownloadSection({
   channel,
   onChannelChange,
   visitorOS,
+  onOpenReleaseNotes,
 }: {
   releaseState: ReleaseState;
   activeRelease: ParsedRelease;
   channel: "stable" | "prerelease";
   onChannelChange: (next: "stable" | "prerelease") => void;
   visitorOS: VisitorOS;
+  onOpenReleaseNotes: () => void;
 }) {
   const hasBothChannels = Boolean(releaseState.stable && releaseState.prerelease);
 
@@ -170,13 +173,22 @@ export function DownloadSection({
               </div>
             )}
 
+            <button
+              type="button"
+              onClick={onOpenReleaseNotes}
+              className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--border-blueprint)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-xs text-[var(--accent-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)]"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              What&apos;s New
+            </button>
+
             <a
               href={activeRelease.htmlUrl || RELEASES_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--accent-secondary)] hover:text-[var(--accent-primary-hover)]"
             >
-              Release notes
+              GitHub Release
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           </div>

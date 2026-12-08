@@ -34,6 +34,76 @@
     />
     <meta name="twitter:image" content="https://emvect.wunnakyaw.dev/og-image.png" />
 
+    <!-- Structured Data (SoftwareApplication + FAQPage) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Emvect",
+            "alternateName": "EmbedBay",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Windows 10, Windows 11, macOS, Linux",
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "url": "https://emvect.wunnakyaw.dev/",
+            "downloadUrl": "https://github.com/HeronKyaw/emvect/releases",
+            "codeRepository": "https://github.com/HeronKyaw/emvect",
+            "image": "https://emvect.wunnakyaw.dev/og-image.png",
+            "description": "Zero-Docker native vector database manager, runtime supervisor, multi-engine explorer, search playground, and 2D/3D Rust PCA/UMAP visualizer for 15 local and remote vector databases.",
+            "author": {
+              "@type": "Person",
+              "name": "Wunna Kyaw",
+              "url": "https://wunnakyaw.dev"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "macOS says Emvect is damaged or cannot be verified — how do I install it?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Drag Emvect.app from the .dmg into /Applications, then run xattr -cr /Applications/Emvect.app once in Terminal to clear the browser quarantine attribute on unsigned open-source builds."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need Docker Desktop, WSL2, or Python installed?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Emvect runs native database binaries directly on your OS with zero Docker daemon or WSL2 memory overhead, and computes 2D/3D PCA and UMAP projections natively in Rust."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which vector databases does Emvect support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Emvect supports 15 vector engines: Qdrant, Chroma, PostgreSQL + pgvector, LanceDB, SQLite + sqlite-vec, DuckDB + vss, Meilisearch, SurrealDB, Elasticsearch, OpenSearch, MariaDB 11.8 Vector, Weaviate, Redis Stack, Pinecone, and Milvus / Zilliz."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Upgrading from EmbedBay? Will my local databases and API keys migrate?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Emvect includes a guided full-screen migration screen that automatically moves app.db, downloaded engine binaries, local database instances, and OS Keyring credentials from com.embedbay.app to com.emvect.app with zero data loss."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <!-- Fonts: Inter + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

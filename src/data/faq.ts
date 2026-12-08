@@ -183,4 +183,19 @@ export const FAQ_ITEMS: FaqItem[] = [
       external: true,
     },
   },
+  {
+    id: "faq-embedbay-migration",
+    code: "FAQ-10",
+    category: "installation",
+    categoryLabel: "Migration",
+    question: "Upgrading from EmbedBay? Will my local databases and API keys migrate?",
+    paragraphs: [
+      "Yes. Emvect (formerly EmbedBay) includes a built-in, guided full-screen migration screen that runs automatically on first launch when an existing com.embedbay.app installation is detected.",
+      "It moves your app.db metadata, downloaded engine binaries (bin/), local vector database instances (instances/), OS Keyring credentials, and startup settings to com.emvect.app with zero data loss, then cleans up the legacy folder once verified.",
+    ],
+    note: {
+      title: "Automatic Path & Keyring Rewriting",
+      body: "You do not need to re-download engines or re-enter remote cluster API keys. Existing DuckDB, SQLite-vec, LanceDB, Qdrant, Chroma, and PostgreSQL instances continue running cleanly after migration.",
+    },
+  },
 ];

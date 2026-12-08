@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArchitectureSection } from "@/components/ArchitectureSection";
 import { BlueprintDivider } from "@/components/BlueprintPrimitives";
+import { ComparisonSection } from "@/components/ComparisonSection";
 import { DownloadSection } from "@/components/DownloadSection";
 import { EnginesSection } from "@/components/EnginesSection";
 import { FaqSection } from "@/components/FaqSection";
@@ -8,6 +9,8 @@ import { FeaturesSection } from "@/components/FeaturesSection";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { Navbar } from "@/components/Navbar";
+import { ReleaseNotesModal } from "@/components/ReleaseNotesModal";
+import { ShowcaseSection } from "@/components/ShowcaseSection";
 import {
   detectVisitorOS,
   FALLBACK_RELEASE,
@@ -23,12 +26,14 @@ function readInitialTheme(): "dark" | "light" {
 export function App() {
   const [theme, setTheme] = useState<"dark" | "light">(readInitialTheme);
   const [visitorOS] = useState(detectVisitorOS);
-  const [channel, setChannel] = useState<"stable" | "prerelease">("stable");
+  const [downloadChannel, setDownloadChannel] = useState<"stable" | "prerelease">("stable");
+  const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
   const [releaseState, setReleaseState] = useState<ReleaseState>({
-    stable: null,
-    prerelease: FALLBACK_RELEASE,
+    stable: FALLBACK_RELEASE,
+    prerelease: null,
     latest: FALLBACK_RELEASE,
     isLive: false,
+    starsCount: null,
   });
 
   useEffect(() => {
@@ -37,7 +42,7 @@ export function App() {
       if (!active) return;
       setReleaseState(data);
       if (!data.stable && data.prerelease) {
-        setChannel("prerelease");
+        setDownloadChannel("prerelease");
       }
     });
     return () => {
@@ -45,10 +50,19 @@ export function App() {
     };
   }, []);
 
-  const activeRelease =
-    channel === "prerelease" && releaseState.prerelease
+  // Hero and Footer always stay pinned to Stable (falling back to latest only if no stable exists)
+  const heroRelease = releaseState.stable ?? releaseState.latest;
+
+  // Download section channel switch only affects the Download section & its What's New modal
+  const downloadRelease =
+    downloadChannel === "prerelease" && releaseState.prerelease
       ? releaseState.prerelease
       : releaseState.stable ?? releaseState.latest;
+
+  const handleJumpToPrerelease = () => {
+    setDownloadChannel("prerelease");
+    document.getElementById("download")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const toggleTheme = () => {
     setTheme((prev) => {
@@ -72,31 +86,56 @@ export function App() {
 
   return (
     <div className="blueprint-canvas min-h-dvh">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:border focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[var(--text-primary)] focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+
       <Navbar
         theme={theme}
         onToggleTheme={toggleTheme}
-        versionTag={activeRelease.tag}
+        starsCount={releaseState.starsCount}
       />
-      <main>
-        <HeroSection release={activeRelease} visitorOS={visitorOS} />
+
+      <main id="main-content" tabIndex={-1}>
+        <HeroSection
+          release={heroRelease}
+          prerelease={releaseState.prerelease}
+          onJumpToPrerelease={handleJumpToPrerelease}
+          visitorOS={visitorOS}
+        />
         <BlueprintDivider coord="Y: 01 // SUBSYSTEMS" />
         <FeaturesSection />
+        <BlueprintDivider coord="Y: 01B // INTERFACE TOUR" />
+        <ShowcaseSection siteTheme={theme} />
         <BlueprintDivider coord="Y: 02 // ENGINE MATRIX" />
         <EnginesSection />
         <BlueprintDivider coord="Y: 03 // ARCHITECTURE" />
         <ArchitectureSection />
+        <BlueprintDivider coord="Y: 03B // DOCKER VS. NATIVE" />
+        <ComparisonSection />
         <BlueprintDivider coord="Y: 04 // DISTRIBUTION" />
         <DownloadSection
           releaseState={releaseState}
-          activeRelease={activeRelease}
-          channel={channel}
-          onChannelChange={setChannel}
+          activeRelease={downloadRelease}
+          channel={downloadChannel}
+          onChannelChange={setDownloadChannel}
           visitorOS={visitorOS}
+          onOpenReleaseNotes={() => setReleaseNotesOpen(true)}
         />
         <BlueprintDivider coord="Y: 05 // FIELD MANUAL & FAQ" />
         <FaqSection visitorOS={visitorOS} />
       </main>
-      <Footer versionTag={activeRelease.tag} />
+
+      <Footer versionTag={heroRelease.tag} />
+
+      <ReleaseNotesModal
+        open={releaseNotesOpen}
+        onClose={() => setReleaseNotesOpen(false)}
+        release={downloadRelease}
+      />
     </div>
   );
 }

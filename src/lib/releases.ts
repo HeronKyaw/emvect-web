@@ -13,6 +13,7 @@ export interface ParsedRelease {
   publishedAt: string;
   prerelease: boolean;
   htmlUrl: string;
+  body: string;
   assets: {
     windowsExe?: ReleaseAsset;
     windowsMsi?: ReleaseAsset;
@@ -29,51 +30,52 @@ export interface ReleaseState {
   prerelease: ParsedRelease | null;
   latest: ParsedRelease;
   isLive: boolean;
+  starsCount: number | null;
 }
 
 export const REPO_URL = "https://github.com/HeronKyaw/emvect";
 export const RELEASES_URL = `${REPO_URL}/releases`;
+export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
 
-const CACHE_KEY = "emvect-releases-cache-v2";
+const CACHE_KEY = "emvect-releases-cache-v4";
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
-const FALLBACK_VERSION = "0.2.0-beta.2";
-
 export const FALLBACK_RELEASE: ParsedRelease = {
-  tag: `v${FALLBACK_VERSION}`,
-  version: FALLBACK_VERSION,
-  name: `Emvect v${FALLBACK_VERSION}`,
+  tag: "Latest",
+  version: "latest",
+  name: "Emvect Latest Release",
   publishedAt: "",
-  prerelease: true,
-  htmlUrl: RELEASES_URL,
+  prerelease: false,
+  htmlUrl: LATEST_RELEASE_URL,
+  body: "",
   assets: {
     windowsExe: {
-      name: `Emvect_${FALLBACK_VERSION}_x64-setup.exe`,
-      url: RELEASES_URL,
+      name: "Emvect Windows Installer (.exe)",
+      url: LATEST_RELEASE_URL,
     },
     windowsMsi: {
-      name: `Emvect_${FALLBACK_VERSION}_x64_en-US.msi`,
-      url: RELEASES_URL,
+      name: "Emvect Windows Enterprise (.msi)",
+      url: LATEST_RELEASE_URL,
     },
     macosArm: {
-      name: `Emvect_${FALLBACK_VERSION}_aarch64.dmg`,
-      url: RELEASES_URL,
+      name: "Emvect macOS Apple Silicon (.dmg)",
+      url: LATEST_RELEASE_URL,
     },
     macosIntel: {
-      name: `Emvect_${FALLBACK_VERSION}_x64.dmg`,
-      url: RELEASES_URL,
+      name: "Emvect macOS Intel (.dmg)",
+      url: LATEST_RELEASE_URL,
     },
     linuxAppImage: {
-      name: `Emvect_${FALLBACK_VERSION}_amd64.AppImage`,
-      url: RELEASES_URL,
+      name: "Emvect Linux (.AppImage)",
+      url: LATEST_RELEASE_URL,
     },
     linuxDeb: {
-      name: `Emvect_${FALLBACK_VERSION}_amd64.deb`,
-      url: RELEASES_URL,
+      name: "Emvect Linux (.deb)",
+      url: LATEST_RELEASE_URL,
     },
     linuxRpm: {
-      name: `Emvect-${FALLBACK_VERSION}-1.x86_64.rpm`,
-      url: RELEASES_URL,
+      name: "Emvect Linux (.rpm)",
+      url: LATEST_RELEASE_URL,
     },
   },
 };
@@ -131,6 +133,7 @@ interface RawGitHubRelease {
   prerelease: boolean;
   draft: boolean;
   html_url: string;
+  body?: string;
   assets: RawGitHubAsset[];
 }
 
@@ -170,6 +173,7 @@ function parseRelease(raw: RawGitHubRelease): ParsedRelease {
     publishedAt: raw.published_at,
     prerelease: raw.prerelease,
     htmlUrl: raw.html_url || RELEASES_URL,
+    body: raw.body?.trim() || "",
     assets,
   };
 }
@@ -234,14 +238,25 @@ export async function fetchEmvectReleases(): Promise<ReleaseState> {
   }
 
   try {
-    const res = await fetch(
-      "https://api.github.com/repos/HeronKyaw/emvect/releases?per_page=10",
-      {
+    const [releasesRes, repoRes] = await Promise.all([
+      fetch("https://api.github.com/repos/HeronKyaw/emvect/releases?per_page=10", {
         headers: { Accept: "application/vnd.github+json" },
-      },
-    );
-    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-    const list = (await res.json()) as RawGitHubRelease[];
+      }),
+      fetch("https://api.github.com/repos/HeronKyaw/emvect", {
+        headers: { Accept: "application/vnd.github+json" },
+      }).catch(() => null),
+    ]);
+
+    let starsCount: number | null = null;
+    if (repoRes && repoRes.ok) {
+      const repoJson = (await repoRes.json()) as { stargazers_count?: number };
+      if (typeof repoJson.stargazers_count === "number") {
+        starsCount = repoJson.stargazers_count;
+      }
+    }
+
+    if (!releasesRes.ok) throw new Error(`GitHub API ${releasesRes.status}`);
+    const list = (await releasesRes.json()) as RawGitHubRelease[];
     const published = list.filter((r) => !r.draft);
     if (published.length === 0) throw new Error("No published releases");
 
@@ -266,6 +281,7 @@ export async function fetchEmvectReleases(): Promise<ReleaseState> {
       prerelease,
       latest,
       isLive: true,
+      starsCount,
     };
 
     try {
@@ -277,10 +293,11 @@ export async function fetchEmvectReleases(): Promise<ReleaseState> {
     return state;
   } catch {
     return {
-      stable: null,
-      prerelease: FALLBACK_RELEASE,
+      stable: FALLBACK_RELEASE,
+      prerelease: null,
       latest: FALLBACK_RELEASE,
       isLive: false,
+      starsCount: null,
     };
   }
 }
