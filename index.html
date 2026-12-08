@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emvect — Zero-Docker Native Vector Database Manager & Explorer</title>
+    <meta
+      name="description"
+      content="Install, supervise, search, and visualize 15 local and remote vector databases natively without Docker. Built with Tauri v2, Rust, and React 19. MIT open source with zero telemetry."
+    />
+    <meta name="theme-color" content="#090C12" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://emvect.wunnakyaw.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://emvect.wunnakyaw.dev/" />
+    <meta property="og:title" content="Emvect — Zero-Docker Native Vector Database Manager" />
+    <meta
+      property="og:description"
+      content="Run Qdrant, Chroma, pgvector, LanceDB, SQLite-vec, DuckDB & 9 more vector engines natively with zero Docker overhead, 2D/3D PCA-UMAP visualization, and OS Keyring security."
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Emvect — Zero-Docker Native Vector Database Manager" />
+    <meta
+      name="twitter:description"
+      content="Install, run, search, and visualize 15 vector databases natively on Windows, macOS, and Linux. MIT open source, zero telemetry."
+    />
+
+    <!-- Fonts: Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- FOUT-free theme bootstrap (defaults to Deep Harbor Blueprint dark mode) -->
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem("emvect-web-theme");
+          const theme = saved === "light" || saved === "dark" ? saved : "dark";
+          const root = document.documentElement;
+          root.dataset.theme = theme;
+          root.classList.toggle("dark", theme === "dark");
+          root.classList.toggle("light", theme === "light");
+        } catch {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

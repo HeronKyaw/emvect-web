@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* Emvect Deep Harbor Blueprint (Dark) & Architectural Vellum (Light) */
+:root,
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  --bg-canvas: #090c12;
+  --bg-surface: #10151f;
+  --bg-elevated: #161d2b;
+  --bg-panel-glass: rgba(16, 21, 31, 0.84);
+  --border-subtle: #1e2738;
+  --border-strong: #2b374d;
+  --border-blueprint: rgba(56, 189, 248, 0.24);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-contrast: #061214;
+  --accent-secondary: #38bdf8;
+  --accent-ai: #818cf8;
+
+  --status-running: #10b981;
+  --status-starting: #f59e0b;
+  --status-error: #f43f5e;
+
+  --grid-minor: rgba(56, 189, 248, 0.048);
+  --grid-major: rgba(20, 184, 166, 0.095);
+  --grid-glow: rgba(20, 184, 166, 0.14);
+  --grid-glow-cyan: rgba(56, 189, 248, 0.11);
+
+  --code-comment: #64748b;
+  --code-keyword: #c084fc;
+  --code-string: #34d399;
+  --code-number: #fbbf24;
+  --code-type: #38bdf8;
+  --code-func: #2dd4bf;
+}
+
+[data-theme="light"],
+.light {
+  color-scheme: light;
+
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-panel-glass: rgba(255, 255, 255, 0.88);
+  --border-subtle: #dbe4f0;
+  --border-strong: #cbd5e1;
+  --border-blueprint: rgba(2, 132, 199, 0.28);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent-primary: #0d9488;
+  --accent-primary-hover: #0f766e;
+  --accent-contrast: #ffffff;
+  --accent-secondary: #0284c7;
+  --accent-ai: #4f46e5;
+
+  --status-running: #059669;
+  --status-starting: #d97706;
+  --status-error: #e11d48;
+
+  --grid-minor: rgba(2, 132, 199, 0.065);
+  --grid-major: rgba(13, 148, 136, 0.125);
+  --grid-glow: rgba(13, 148, 136, 0.08);
+  --grid-glow-cyan: rgba(2, 132, 199, 0.07);
+
+  --code-comment: #64748b;
+  --code-keyword: #7c3aed;
+  --code-string: #059669;
+  --code-number: #d97706;
+  --code-type: #0284c7;
+  --code-func: #0d9488;
+}
+
+@theme inline {
+  --font-sans: "Inter", "Segoe UI Variable", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SF Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+    color: var(--text-primary);
+  }
+}
+
+/* Dual-layer architectural drafting grid */
+.blueprint-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% 0%, var(--grid-glow), transparent 72%),
+    radial-gradient(ellipse 45% 32% at 85% 18%, var(--grid-glow-cyan), transparent 70%),
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    120px 120px,
+    120px 120px,
+    24px 24px,
+    24px 24px;
+  background-position:
+    0 0,
+    0 0,
+    -1px -1px,
+    -1px -1px,
+    -1px -1px,
+    -1px -1px;
+}
+
+/* Subtle fine drafting grid inside schematic cards */
+.blueprint-inset-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Dimension ruler tick marks */
+.blueprint-ruler {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--border-strong) 0,
+    var(--border-strong) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+/* Pulse animation for live telemetry dots */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Signal flow along SVG schematic paths */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.schematic-flow {
+  animation: dash-flow 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pulse-dot::after,
+  .schematic-flow {
+    animation: none;
+  }
+}
