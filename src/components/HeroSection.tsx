@@ -234,7 +234,7 @@ export function HeroSection({
             <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
               Native Vector Databases.{" "}
               <span className="bg-gradient-to-r from-[var(--accent-primary)] via-[var(--accent-primary-hover)] to-[var(--accent-secondary)] bg-clip-text text-transparent">
-                Engineered Without Containers.
+                Run, Query, Visualize.
               </span>
             </h1>
 
