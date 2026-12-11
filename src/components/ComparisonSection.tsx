@@ -3,7 +3,7 @@ import { BlueprintFrame, SectionHeader } from "@/components/BlueprintPrimitives"
 
 interface ComparisonRow {
   criterion: string;
-  docker: {
+  container: {
     label: string;
     detail: string;
     tone: "bad" | "warn";
@@ -17,9 +17,9 @@ interface ComparisonRow {
 const COMPARISON_ROWS: ComparisonRow[] = [
   {
     criterion: "Idle Memory Footprint",
-    docker: {
+    container: {
       label: "2.0 – 4.5 GB RAM",
-      detail: "Docker Desktop VM + WSL2 / LinuxKit always resident",
+      detail: "Container VM + virtualized Linux kernel always resident",
       tone: "bad",
     },
     emvect: {
@@ -29,9 +29,9 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     criterion: "Local Engine Setup",
-    docker: {
+    container: {
       label: "YAML + Image Pulls",
-      detail: "Maintain docker-compose.yml, volume mounts & port mappings",
+      detail: "Maintain compose YAML files, volume mounts & port mappings",
       tone: "warn",
     },
     emvect: {
@@ -41,7 +41,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     criterion: "Data Exploration & Querying",
-    docker: {
+    container: {
       label: "Fragmented Web UIs",
       detail: "Separate dashboards, curl scripts, or custom Python notebooks",
       tone: "warn",
@@ -53,7 +53,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     criterion: "2D / 3D Embedding Visualization",
-    docker: {
+    container: {
       label: "Manual Python Stack",
       detail: "Install Jupyter, scikit-learn, umap-learn & Plotly per project",
       tone: "bad",
@@ -65,7 +65,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     criterion: "API Keys & Credentials",
-    docker: {
+    container: {
       label: "Plaintext .env Files",
       detail: "Tokens scattered across compose files and shell history",
       tone: "bad",
@@ -77,7 +77,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
   },
   {
     criterion: "Consistent Backups",
-    docker: {
+    container: {
       label: "Manual Volume Dumps",
       detail: "Risk of corrupted WAL files when copying live container volumes",
       tone: "warn",
@@ -95,15 +95,15 @@ export function ComparisonSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           sheet="SHEET 03B"
-          code="DOCKER VS. NATIVE BENCHMARK"
+          code="CONTAINER VS. NATIVE BENCHMARK"
           headingId="compare-heading"
-          title="Why developers drop Docker for local vector work."
-          description="Keep Docker for production microservices. For local RAG iteration, embedding evaluation, and multi-engine inspection, native execution eliminates gigabytes of idle VM overhead."
+          title="Why developers go native for local vector work."
+          description="Keep containers for production microservices. For local RAG iteration, embedding evaluation, and multi-engine inspection, native execution eliminates gigabytes of idle VM overhead."
         />
 
         <BlueprintFrame
           label="SPEC // RUNTIME COMPARISON MATRIX"
-          rightLabel="DOCKER WORKFLOW VS. EMVECT"
+          rightLabel="CONTAINER WORKFLOW VS. EMVECT"
           accentCorners
           className="overflow-hidden"
         >
@@ -121,7 +121,7 @@ export function ComparisonSection() {
                     scope="col"
                     className="w-[38%] border-l border-[var(--border-subtle)] px-5 py-3.5 text-[var(--text-secondary)]"
                   >
-                    Docker Desktop + Compose + Web UIs
+                    Container VMs + Compose + Web UIs
                   </th>
                   <th
                     scope="col"
@@ -145,7 +145,7 @@ export function ComparisonSection() {
                     </th>
                     <td className="border-l border-[var(--border-subtle)] px-5 py-4 align-top">
                       <div className="flex items-start gap-2.5">
-                        {row.docker.tone === "bad" ? (
+                        {row.container.tone === "bad" ? (
                           <X
                             aria-hidden="true"
                             className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--status-error)]"
@@ -158,10 +158,10 @@ export function ComparisonSection() {
                         )}
                         <div>
                           <div className="font-mono text-xs font-semibold text-[var(--text-secondary)]">
-                            {row.docker.label}
+                            {row.container.label}
                           </div>
                           <div className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                            {row.docker.detail}
+                            {row.container.detail}
                           </div>
                         </div>
                       </div>

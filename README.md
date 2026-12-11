@@ -1,6 +1,6 @@
 # Emvect Web
 
-Official blueprint-styled website for **[Emvect](https://github.com/HeronKyaw/emvect)** — the zero-Docker native vector database manager, runtime supervisor, multi-engine explorer, and 2D/3D visualizer.
+Official blueprint-styled website for **[Emvect](https://github.com/HeronKyaw/emvect)** — the native vector database manager, runtime supervisor, multi-engine explorer, and 2D/3D visualizer.
 
 **Live Site:** [emvect.wunnakyaw.dev](https://emvect.wunnakyaw.dev)
 
@@ -12,7 +12,7 @@ Official blueprint-styled website for **[Emvect](https://github.com/HeronKyaw/em
 - **OS-Aware Downloads & Channel Isolation:** Auto-detects Windows, macOS, and Linux visitors for the primary Hero CTA (pinned to Stable by default), while the Download section lets users switch between Stable and Pre-release channels independently.
 - **Theme-Synced Desktop Showcase & Lightbox:** Full-width HiDPI screenshots of the real Tauri v2 + React 19 desktop app that automatically switch between **Deep Harbor Blueprint (Dark)** and **Architectural Vellum (Light)** modes, complete with a click-to-zoom native `<dialog>` lightbox.
 - **Interactive 15-Engine Compatibility Matrix:** Filterable by deployment mode (`Local`, `Embedded`, `Remote`) and OS (`Windows`, `macOS`, `Linux`) with live search, plus an interactive **Engine Picker** and **Embedding Dimensions & Distance Metrics** cheat sheet.
-- **Docker vs. Native Comparison & Field Manual FAQ:** Side-by-side runtime comparison, deep-linkable `<details>` FAQ with copyable macOS/Linux commands, and an EmbedBay → Emvect migration guide.
+- **Container vs. Native Comparison & Field Manual FAQ:** Side-by-side runtime comparison, deep-linkable `<details>` FAQ with copyable macOS/Linux commands, and an EmbedBay → Emvect migration guide.
 - **Zero Telemetry & Zero Secrets:** 100% static client-side bundle with no analytics, no backend, and no API keys or environment variables required.
 
 ---

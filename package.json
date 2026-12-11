@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Official landing page for Emvect — Zero-Docker native vector database manager, runtime supervisor, and multi-engine explorer.",
+  "description": "Official landing page for Emvect — Native vector database manager, runtime supervisor, and multi-engine explorer.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

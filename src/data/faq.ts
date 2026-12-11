@@ -114,13 +114,13 @@ export const FAQ_ITEMS: FaqItem[] = [
     },
   },
   {
-    id: "faq-zero-docker",
+    id: "faq-zero-containers",
     code: "FAQ-04",
     category: "engines",
-    categoryLabel: "Zero-Docker",
-    question: "Do I need Docker Desktop, WSL2, or Python installed?",
+    categoryLabel: "Native Runtime",
+    question: "Do I need a container runtime, VM, or Python installed?",
     paragraphs: [
-      "No. Emvect downloads and supervises native database binaries directly on your operating system—no Docker daemon, no Linux VM, and no 2–4 GB idle memory reservation.",
+      "No. Emvect downloads and supervises native database binaries directly on your operating system—no container daemon, no Linux VM, and no 2–4 GB idle memory reservation.",
       "The built-in 2D/3D vector visualizer computes PCA and UMAP projections natively in Rust, so you don't need Python, Jupyter, or scikit-learn either.",
     ],
   },

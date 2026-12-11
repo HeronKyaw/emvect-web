@@ -215,7 +215,7 @@ export function HeroSection({
         <div className="mb-8 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border-subtle)] pb-3 font-mono text-[11px] tracking-widest uppercase text-[var(--text-muted)]">
           <span className="flex items-center gap-2">
             <span className="relative inline-block h-2 w-2 rounded-full bg-[var(--status-running)] text-[var(--status-running)] pulse-dot" />
-            SHEET 00 // ZERO-DOCKER NATIVE VECTOR DB MANAGER
+            SHEET 00 // NATIVE VECTOR DATABASE STUDIO
           </span>
           <span className="hidden sm:inline">
             TAURI V2 · RUST · REACT 19 · MIT OPEN SOURCE
@@ -228,13 +228,13 @@ export function HeroSection({
             <div className="mb-5 inline-flex items-center gap-2 border border-[var(--border-blueprint)] bg-[var(--bg-surface)] px-3 py-1 font-mono text-[11px] tracking-wider uppercase text-[var(--accent-secondary)]">
               <span>REV {release.tag}</span>
               <span className="text-[var(--border-strong)]">|</span>
-              <span className="text-[var(--accent-primary)]">NO DOCKER REQUIRED</span>
+              <span className="text-[var(--accent-primary)]">ZERO-VM · NATIVE BINARIES</span>
             </div>
 
             <h1 className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
               Native Vector Databases.{" "}
               <span className="bg-gradient-to-r from-[var(--accent-primary)] via-[var(--accent-primary-hover)] to-[var(--accent-secondary)] bg-clip-text text-transparent">
-                Engineered Without Docker.
+                Engineered Without Containers.
               </span>
             </h1>
 
@@ -460,7 +460,7 @@ export function HeroSection({
                         </div>
                       </div>
                       <div className="border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 p-2.5">
-                        <div className="text-[var(--text-muted)]">DOCKER OVERHEAD</div>
+                        <div className="text-[var(--text-muted)]">VM OVERHEAD</div>
                         <div className="mt-0.5 text-sm font-bold text-[var(--status-running)]">
                           0 MB
                         </div>

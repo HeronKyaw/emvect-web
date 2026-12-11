@@ -51,7 +51,7 @@ export const FEATURE_MODULES: FeatureModule[] = [
     bullets: [
       "Pause, resume & stop downloads from top bar",
       "Automatic archive extraction & checksum validation",
-      "Zero Docker Desktop or WSL2 memory tax",
+      "Zero container VM or hypervisor memory tax",
     ],
     icon: "store",
   },

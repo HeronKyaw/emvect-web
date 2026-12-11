@@ -26,7 +26,7 @@ export function Footer({ versionTag }: { versionTag: string }) {
                     Emvect
                   </div>
                   <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                    ZERO-DOCKER NATIVE VECTOR DB STUDIO
+                    NATIVE VECTOR DB STUDIO
                   </div>
                 </div>
               </div>

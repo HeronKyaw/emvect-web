@@ -81,7 +81,7 @@ export function FaqSection({ visitorOS }: { visitorOS: VisitorOS }) {
           code="FIELD MANUAL & FAQ"
           headingId="faq-heading"
           title="Installation guides & common questions"
-          description="Step-by-step help for installing unsigned community builds on macOS, Windows, and Linux—plus answers on zero-Docker runtimes, storage, and security."
+          description="Step-by-step help for installing unsigned community builds on macOS, Windows, and Linux—plus answers on native runtimes, storage, and security."
         />
 
         {/* Controls Bar: Category Filter + Expand/Collapse All */}

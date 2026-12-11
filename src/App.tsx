@@ -114,7 +114,7 @@ export function App() {
         <EnginesSection />
         <BlueprintDivider coord="Y: 03 // ARCHITECTURE" />
         <ArchitectureSection />
-        <BlueprintDivider coord="Y: 03B // DOCKER VS. NATIVE" />
+        <BlueprintDivider coord="Y: 03B // CONTAINER VS. NATIVE" />
         <ComparisonSection />
         <BlueprintDivider coord="Y: 04 // DISTRIBUTION" />
         <DownloadSection

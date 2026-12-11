@@ -57,7 +57,7 @@ export function FeaturesSection() {
           sheet="SHEET 01"
           code="CORE SUBSYSTEMS"
           title="Everything you need to run, inspect, and benchmark vectors locally."
-          description="Purpose-built as a single native desktop workstation so you never juggle Docker Compose files, browser tabs, or throwaway Python scripts."
+          description="Purpose-built as a single native desktop workstation so you never juggle container compose files, browser tabs, or throwaway Python scripts."
         />
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

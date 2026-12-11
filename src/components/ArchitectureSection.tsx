@@ -31,13 +31,13 @@ export function ArchitectureSection() {
           sheet="SHEET 03"
           code="SYSTEM ARCHITECTURE"
           title="Engineered native from the OS layer up."
-          description="No Docker Desktop VM, no 4 GB WSL2 ballooning, and no Electron Chromium overhead. Emvect pairs a thin React 19 UI with a Rust Tauri v2 core that supervises native engine binaries directly."
+          description="No container VMs, no 4 GB memory ballooning, and no bundled browser engine overhead. Emvect pairs a thin React 19 UI with a Rust Tauri v2 core that supervises native engine binaries directly."
         />
 
         {/* Custom Blueprint SVG Schematic */}
         <BlueprintFrame
           label="FIG 02 // EMVECT RUNTIME TOPOLOGY"
-          rightLabel="TAURI V2 · RUST CORE · ZERO DOCKER"
+          rightLabel="TAURI V2 · RUST CORE · ZERO CONTAINERS"
           accentCorners
           className="overflow-hidden"
         >
