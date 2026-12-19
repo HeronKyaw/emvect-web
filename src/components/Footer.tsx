@@ -10,7 +10,13 @@ const DOC_LINKS = [
   { label: "MIT License", href: `${REPO_URL}/blob/main/LICENSE` },
 ];
 
-export function Footer({ versionTag }: { versionTag: string }) {
+export function Footer({
+  versionTag,
+  onOpenPrivacy,
+}: {
+  versionTag: string;
+  onOpenPrivacy?: () => void;
+}) {
   return (
     <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -62,6 +68,20 @@ export function Footer({ versionTag }: { versionTag: string }) {
                     className="inline-flex items-center gap-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
                   >
                     All Releases
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      if (onOpenPrivacy) {
+                        e.preventDefault();
+                        onOpenPrivacy();
+                      }
+                    }}
+                    className="inline-flex items-center gap-1 text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+                  >
+                    Privacy Policy
                   </a>
                 </li>
               </ul>

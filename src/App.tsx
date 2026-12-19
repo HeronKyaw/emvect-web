@@ -9,6 +9,7 @@ import { FeaturesSection } from "@/components/FeaturesSection";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { Navbar } from "@/components/Navbar";
+import { PrivacyPage } from "@/components/PrivacyPage";
 import { ReleaseNotesModal } from "@/components/ReleaseNotesModal";
 import { ShowcaseSection } from "@/components/ShowcaseSection";
 import {
@@ -23,8 +24,14 @@ function readInitialTheme(): "dark" | "light" {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
+function isPrivacyPath(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.location.pathname.replace(/\/+$/, "") === "/privacy";
+}
+
 export function App() {
   const [theme, setTheme] = useState<"dark" | "light">(readInitialTheme);
+  const [onPrivacyPage, setOnPrivacyPage] = useState<boolean>(isPrivacyPath);
   const [visitorOS] = useState(detectVisitorOS);
   const [downloadChannel, setDownloadChannel] = useState<"stable" | "prerelease">("stable");
   const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
@@ -49,6 +56,20 @@ export function App() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const handlePopState = () => setOnPrivacyPage(isPrivacyPath());
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const navigateTo = (path: "/" | "/privacy") => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setOnPrivacyPage(path === "/privacy");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Hero and Footer always stay pinned to Stable (falling back to latest only if no stable exists)
   const heroRelease = releaseState.stable ?? releaseState.latest;
@@ -100,36 +121,45 @@ export function App() {
       />
 
       <main id="main-content" tabIndex={-1}>
-        <HeroSection
-          release={heroRelease}
-          prerelease={releaseState.prerelease}
-          onJumpToPrerelease={handleJumpToPrerelease}
-          visitorOS={visitorOS}
-        />
-        <BlueprintDivider coord="Y: 01 // SUBSYSTEMS" />
-        <FeaturesSection />
-        <BlueprintDivider coord="Y: 01B // INTERFACE TOUR" />
-        <ShowcaseSection siteTheme={theme} />
-        <BlueprintDivider coord="Y: 02 // ENGINE MATRIX" />
-        <EnginesSection />
-        <BlueprintDivider coord="Y: 03 // ARCHITECTURE" />
-        <ArchitectureSection />
-        <BlueprintDivider coord="Y: 03B // CONTAINER VS. NATIVE" />
-        <ComparisonSection />
-        <BlueprintDivider coord="Y: 04 // DISTRIBUTION" />
-        <DownloadSection
-          releaseState={releaseState}
-          activeRelease={downloadRelease}
-          channel={downloadChannel}
-          onChannelChange={setDownloadChannel}
-          visitorOS={visitorOS}
-          onOpenReleaseNotes={() => setReleaseNotesOpen(true)}
-        />
-        <BlueprintDivider coord="Y: 05 // FIELD MANUAL & FAQ" />
-        <FaqSection visitorOS={visitorOS} />
+        {onPrivacyPage ? (
+          <PrivacyPage onBackHome={() => navigateTo("/")} />
+        ) : (
+          <>
+            <HeroSection
+              release={heroRelease}
+              prerelease={releaseState.prerelease}
+              onJumpToPrerelease={handleJumpToPrerelease}
+              visitorOS={visitorOS}
+            />
+            <BlueprintDivider coord="Y: 01 // SUBSYSTEMS" />
+            <FeaturesSection />
+            <BlueprintDivider coord="Y: 01B // INTERFACE TOUR" />
+            <ShowcaseSection siteTheme={theme} />
+            <BlueprintDivider coord="Y: 02 // ENGINE MATRIX" />
+            <EnginesSection />
+            <BlueprintDivider coord="Y: 03 // ARCHITECTURE" />
+            <ArchitectureSection />
+            <BlueprintDivider coord="Y: 03B // CONTAINER VS. NATIVE" />
+            <ComparisonSection />
+            <BlueprintDivider coord="Y: 04 // DISTRIBUTION" />
+            <DownloadSection
+              releaseState={releaseState}
+              activeRelease={downloadRelease}
+              channel={downloadChannel}
+              onChannelChange={setDownloadChannel}
+              visitorOS={visitorOS}
+              onOpenReleaseNotes={() => setReleaseNotesOpen(true)}
+            />
+            <BlueprintDivider coord="Y: 05 // FIELD MANUAL & FAQ" />
+            <FaqSection visitorOS={visitorOS} />
+          </>
+        )}
       </main>
 
-      <Footer versionTag={heroRelease.tag} />
+      <Footer
+        versionTag={heroRelease.tag}
+        onOpenPrivacy={() => navigateTo("/privacy")}
+      />
 
       <ReleaseNotesModal
         open={releaseNotesOpen}
