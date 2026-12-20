@@ -21,6 +21,7 @@ import { HighlightedCode } from "@/components/HighlightedCode";
 import { SNIPPET_TABS } from "@/data/features";
 import {
   getPrimaryDownloadForOS,
+  MICROSOFT_STORE_WEB_URL,
   RELEASES_URL,
   REPO_URL,
   type ParsedRelease,
@@ -279,6 +280,16 @@ export function HeroSection({
                 >
                   Try Pre-release ({prerelease.tag}) →
                 </button>
+              )}
+              {visitorOS === "windows" && (
+                <a
+                  href={MICROSOFT_STORE_WEB_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[var(--accent-primary)] underline decoration-dashed underline-offset-4 transition-colors hover:text-[var(--accent-primary-hover)]"
+                >
+                  Get from Microsoft Store ↗
+                </a>
               )}
               <a
                 href={RELEASES_URL}

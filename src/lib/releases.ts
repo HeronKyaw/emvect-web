@@ -36,6 +36,8 @@ export interface ReleaseState {
 export const REPO_URL = "https://github.com/HeronKyaw/emvect";
 export const RELEASES_URL = `${REPO_URL}/releases`;
 export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
+export const MICROSOFT_STORE_WEB_URL = "https://apps.microsoft.com/detail/9MXK961P82BR";
+export const MICROSOFT_STORE_DEEP_LINK = "ms-windows-store://pdp/?productid=9MXK961P82BR";
 
 const CACHE_KEY = "emvect-releases-cache-v4";
 const CACHE_TTL_MS = 10 * 60 * 1000;

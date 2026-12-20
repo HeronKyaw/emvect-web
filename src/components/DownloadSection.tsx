@@ -17,6 +17,7 @@ import {
 import {
   formatBytes,
   formatReleaseDate,
+  MICROSOFT_STORE_WEB_URL,
   RELEASES_URL,
   REPO_URL,
   type ParsedRelease,
@@ -30,15 +31,19 @@ function DownloadButton({
   meta,
   href,
   primary = false,
+  external = false,
 }: {
   label: string;
   meta?: string;
   href: string;
   primary?: boolean;
+  external?: boolean;
 }) {
   return (
     <a
       href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
       className={cn(
         "group flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors",
         primary
@@ -59,7 +64,11 @@ function DownloadButton({
           </span>
         )}
       </span>
-      <Download className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-y-0.5" />
+      {external ? (
+        <ExternalLink className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+      ) : (
+        <Download className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-y-0.5" />
+      )}
     </a>
   );
 }
@@ -219,7 +228,13 @@ export function DownloadSection({
               <div className="mt-5 space-y-2.5">
                 <DownloadButton
                   primary
-                  label="NSIS Installer (.exe) — Recommended"
+                  external
+                  label="Microsoft Store — Recommended"
+                  meta="Signed MSIX · No SmartScreen · Auto-updates"
+                  href={MICROSOFT_STORE_WEB_URL}
+                />
+                <DownloadButton
+                  label="NSIS Installer (.exe)"
                   meta={
                     activeRelease.assets.windowsExe
                       ? `Per-user, no admin prompt${
@@ -250,8 +265,10 @@ export function DownloadSection({
                     <AlertTriangle className="h-3 w-3" />
                     SmartScreen Note
                   </div>
-                  Community installers are unsigned. If SmartScreen appears on first launch,
-                  click <strong>More info → Run anyway</strong>.
+                  Microsoft Store builds are signed with no SmartScreen prompt. Direct{" "}
+                  <code className="font-mono">.exe</code> / <code className="font-mono">.msi</code>{" "}
+                  installers are unsigned—if SmartScreen appears, click{" "}
+                  <strong>More info → Run anyway</strong>.
                 </div>
               </div>
             </div>
